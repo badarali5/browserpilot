@@ -140,7 +140,7 @@ npm run dev
 ```
 
 Open http://127.0.0.1:5173.
-## Milestone 4: Algorithmic testing strategies
+## Algorithmic testing strategies
 
 BrowserPilot now provides modular implementations for:
 
@@ -160,7 +160,7 @@ Run the reproducible synthetic benchmark:
 py benchmarks/benchmark_m4.py
 ```
 
-Run Milestone 4 tests:
+Run tests:
 
 ```powershell
 py -m pytest tests/m4/test_m4_algorithms.py tests/m4/test_m4_ml.py -q

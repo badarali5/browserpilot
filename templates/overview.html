@@ -1,164 +1,210 @@
 {% extends "_base.html" %}
 
 {% block content %}
-<main id="main-content" class="relative z-10">
-    <!-- KPI Cards Row -->
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-        <!-- Total Runs Card -->
-        <div class="rounded-xl bg-bg-secondary/50 p-4 backdrop-blur border border-border-color/20">
-            <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
-                    <svg class="h-5 w-5 text-primary" viewBox="0 0 24 24" fill="currentColor">
-                        <path d="M12 5v14M5 12h14"/>
-                    </svg>
-                </div>
-                <div>
-                    <div class="text-2xl font-bold" id="kpi-total-runs">{{ total_runs }}</div>
-                    <div class="text-sm text-fg-secondary">Total Runs</div>
-                </div>
-            </div>
+<div class="bp-shell">
+  <aside class="bp-sidebar">
+    <a class="bp-brand" href="/app" aria-label="BrowserPilot">
+      <span class="bp-brand-mark">BP</span><span>BrowserPilot</span>
+    </a>
+    <nav class="bp-nav" aria-label="Primary navigation">
+      <a href="/app"><span class="bp-nav-dot"></span><span>Overview</span></a>
+      <a href="/app/run"><span class="bp-nav-dot"></span><span>Live Run</span></a>
+      <a class="active" href="/app/runs"><span class="bp-nav-dot"></span><span>Run History</span></a>
+      <a href="/demo"><span class="bp-nav-dot"></span><span>Demo Site</span></a>
+      <a href="/api/docs"><span class="bp-nav-dot"></span><span>API Docs</span></a>
+    </nav>
+  </aside>
+
+  <div class="bp-main">
+    <header class="bp-topbar">
+      <div class="bp-topbar-title"><strong>BrowserPilot</strong> / Run History</div>
+      <a class="bp-btn" href="/app/run">Start a run</a>
+    </header>
+
+    <main class="bp-page bp-history-page">
+      <div class="bp-page-heading">
+        <div>
+          <span class="bp-eyebrow">Execution archive</span>
+          <h1>Run history</h1>
+          <p>Review browser results, findings, algorithms, and execution timing.</p>
         </div>
-        
-        <!-- Pass Rate Card -->
-        <div class="rounded-xl bg-bg-secondary/50 p-4 backdrop-blur border border-border-color/20">
-            <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-lg bg-success/10 flex items-center justify-center">
-                    <svg class="h-5 w-5 text-success" viewBox="0 0 24 24" fill="currentColor">
-                        <path d="M12 2v4l10 5-10 5V2z"/>
-                    </svg>
-                </div>
-                <div>
-                    <div class="text-2xl font-bold" id="kpi-pass-rate">{{ pass_rate }}%</div>
-                    <div class="text-sm text-fg-secondary">Pass Rate</div>
-                </div>
-            </div>
-        </div>
-        
-        <!-- Bugs Found Card -->
-        <div class="rounded-xl bg-bg-secondary/50 p-4 backdrop-blur border border-border-color/20">
-            <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-lg bg-warning/10 flex items-center justify-center">
-                    <svg class="h-5 w-5 text-warning" viewBox="0 0 24 24" fill="currentColor">
-                        <path d="M12 2c5.52 0 10 4.48 10 10v2h-2v-2c0-5.52-4.48-10-10-10z"/>
-                    </svg>
-                </div>
-                <div>
-                    <div class="text-2xl font-bold" id="kpi-bugs-found">{{ bugs_found }}</div>
-                    <div class="text-sm text-fg-secondary">Bugs Found</div>
-                </div>
-            </div>
-        </div>
-        
-        <!-- Avg Duration Card -->
-        <div class="rounded-xl bg-bg-secondary/50 p-4 backdrop-blur border border-border-color/20">
-            <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-lg bg-info/10 flex items-center justify-center">
-                    <svg class="h-5 w-5 text-info" viewBox="0 0 24 24" fill="currentColor">
-                        <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
-                    </svg>
-                </div>
-                <div>
-                    <div class="text-2xl font-bold" id="kpi-avg-duration">2.3 min</div>
-                    <div class="text-sm text-fg-secondary">Avg Duration</div>
-                </div>
-            </div>
-        </div>
+        <a class="bp-btn secondary" href="/app/run">New test</a>
+      </div>
+
+      <section class="bp-grid bp-grid-4" aria-label="Run summary">
+  <article class="bp-card bp-card-pad bp-history-kpi">
+    <span class="bp-history-kpi-icon violet" aria-hidden="true">R</span>
+    <div class="bp-kpi-content">
+      <span class="bp-kpi-value">{{ total_runs }}</span>
+      <span class="bp-kpi-label">Total runs</span>
     </div>
-    
-    <!-- Charts Section -->
-    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
-        <!-- Runs Status Bar Chart -->
-        <div class="rounded-xl bg-bg-secondary/50 p-4 backdrop-blur border border-border-color/20">
-            <div class="flex justify-between items-center mb-4">
-                <h2 class="font-medium text-fg-secondary">Run Status Distribution</h2>
-            </div>
-            <div id="status-chart" class="h-64 w-full"></div>
-        </div>
-        
-        <!-- Bug Severity Donut -->
-        <div class="rounded-xl bg-bg-secondary/50 p-4 backdrop-blur border border-border-color/20">
-            <div class="flex justify-between items-center mb-4">
-                <h2 class="font-medium text-fg-secondary">Bug Severity</h2>
-            </div>
-            <div id="severity-chart" class="h-64 w-full"></div>
-        </div>
+  </article>
+  
+  <article class="bp-card bp-card-pad bp-history-kpi">
+    <span class="bp-history-kpi-icon success" aria-hidden="true">✓</span>
+    <div class="bp-kpi-content">
+      <span class="bp-kpi-value">{{ pass_rate }}%</span>
+      <span class="bp-kpi-label">Pass rate</span>
     </div>
-    
-    <!-- Recent Runs Table -->
-    <div class="rounded-xl bg-bg-secondary/50 p-4 backdrop-blur border border-border-color/20">
-        <div class="flex items-center justify-between mb-4">
-            <h2 class="font-medium text-fg-secondary">Recent Runs</h2>
-            <a href="/app/run" class="text-sm text-primary hover:underline">Start New Run</a>
-        </div>
-        
-        <div class="overflow-x-auto rounded-lg">
-            <table class="w-full min-w-max">
-                <thead>
-                    <tr class="text-left text-sm text-fg-secondary border-b border-border-color/20">
-                        <th class="py-3 font-medium">Goal</th>
-                        <th class="py-3 font-medium algorithm">Algorithm</th>
-                        <th class="py-3 font-medium">Bug</th>
-                        <th class="py-3 font-medium status">Status</th>
-                        <th class="py-3 font-medium">Started</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for run in recent_runs %}
-                    <tr class="text-sm text-fg-secondary border-b border-border-color/10 hover:bg-bg-tertiary transition-colors">
-                        <td class="py-3 font-medium">{{ run.goal }}</td>
-                        <td class="py-3">{{ run.algorithm }}</td>
-                        <td class="py-3">
-                            {% if run.bug_injection %}
-                                <span class="bg-warning/20 text-warning text-xs rounded px-2 py-0.5">{{ run.bug_injection }}</span>
-                            {% else %}
-                                <span class="text-fg-secondary/60 text-xs">none</span>
-                            {% endif %}
-                        </td>
-                        <td class="py-3">
-                            {% if run.status == 'completed' %}
-                                <span class="bg-success/20 text-success text-xs rounded px-2 py-0.5">Completed</span>
-                            {% elif run.status == 'failed' %}
-                                <span class="bg-danger/20 text-danger text-xs rounded px-2 py-0.5">Failed</span>
-                            {% else %}
-                                <span class="bg-warning/20 text-warning text-xs rounded px-2 py-0.5">{{ run.status|capitalize }}</span>
-                            {% endif %}
-                        </td>
-                        <td class="py-3 text-fg-secondary/60">{{ run.created_at | datetimeformat }}</td>
-                    </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
-        </div>
+  </article>
+  
+  <article class="bp-card bp-card-pad bp-history-kpi">
+    <span class="bp-history-kpi-icon warning" aria-hidden="true">!</span>
+    <div class="bp-kpi-content">
+      <span class="bp-kpi-value">{{ bugs_found }}</span>
+      <span class="bp-kpi-label">Bugs found</span>
     </div>
-    
-    <!-- Quick Start Goal Presets -->
-    <div class="mt-8 rounded-xl bg-bg-secondary/50 p-4 backdrop-blur border border-border-color/20">
-        <h2 class="font-medium text-fg-secondary mb-4">Quick Start Presets</h2>
-        <div class="grid grid-cols-2 gap-2">
-            <button class="flex-1 py-2 px-3 rounded-md text-sm font-medium text-primary bg-primary/10 hover:bg-primary/20 transition-colors"
-                    hx-get="/api/run-preset?goal=Register%20an%20account"
-                    title="Run: Register an account"
-            >
-                Register
-            </button>
-            <button class="flex-1 py-2 px-3 rounded-md text-sm font-medium text-primary bg-primary/10 hover:bg-primary/20 transition-colors"
-                    hx-get="/api/run-preset?goal=Login"
-                    title="Run: Login"
-            >
-                Login
-            </button>
-            <button class="flex-1 py-2 px-3 rounded-md text-sm font-medium text-primary bg-primary/10 hover:bg-primary/20 transition-colors"
-                    hx-get="/api/run-preset?goal=Reset%20password"
-                    title="Run: Reset password"
-            >
-                Reset PW
-            </button>
-            <button class="flex-1 py-2 px-3 rounded-md text-sm font-medium text-primary bg-primary/10 hover:bg-primary/20 transition-colors"
-                    hx-get="/api/run-preset?goal=Full%20checkout"
-                    title="Run: Full checkout"
-            >
-                Full Checkout
-            </button>
-        </div>
+  </article>
+  
+  <article class="bp-card bp-card-pad bp-history-kpi">
+    <span class="bp-history-kpi-icon cyan" aria-hidden="true">t</span>
+    <div class="bp-kpi-content">
+      <span class="bp-kpi-value">{{ avg_duration }}</span>
+      <span class="bp-kpi-label">Avg duration</span>
     </div>
+  </article>
+</section>
+
+      <section class="bp-card bp-history-table-card">
+        <div class="bp-history-toolbar">
+          <div>
+            <h2>Recent runs</h2>
+            <p id="history-result-count">{{ total_runs }} recorded executions</p>
+          </div>
+          <div class="bp-history-controls">
+            <label class="bp-history-search">
+              <span aria-hidden="true">⌕</span>
+              <input id="history-search" type="search" placeholder="Search goals" autocomplete="off">
+            </label>
+            <select id="history-status" class="bp-select" aria-label="Filter by status">
+              <option value="all">All statuses</option>
+              <option value="passed">Passed</option>
+              <option value="failed">Failed</option>
+              <option value="other">In progress</option>
+            </select>
+          </div>
+        </div>
+
+        {% if recent_runs %}
+        <div class="bp-history-table-wrap">
+          <table class="bp-history-table">
+            <thead>
+              <tr>
+                <th>Goal</th>
+                <th>Algorithm</th>
+                <th>Bug injection</th>
+                <th>Status</th>
+                <th>Started</th>
+                <th><span class="bp-visually-hidden">Action</span></th>
+              </tr>
+            </thead>
+            <tbody id="history-table-body">
+              {% for run in recent_runs %}
+              {% set normalized_status = 'passed' if run.status in ['passed', 'completed', 'achieved'] else ('failed' if run.status in ['failed', 'error'] else 'other') %}
+              <tr data-status="{{ normalized_status }}" data-search="{{ run.goal|lower }} {{ run.algorithm|lower }} {% if run.bug_injection %}{{ run.bug_injection|lower }}{% else %}none{% endif %}">
+                <td>
+                  <div class="bp-history-goal">
+                    <span class="bp-history-goal-mark" aria-hidden="true">›</span>
+                    <div><strong>{{ run.goal }}</strong><small>Browser execution</small></div>
+                  </div>
+                </td>
+                <td><span class="bp-history-algorithm">{{ run.algorithm }}</span></td>
+                <td>
+                  {% if run.bug_injection %}
+                    <span class="bp-history-bug">{{ run.bug_injection }}</span>
+                  {% else %}
+                    <span class="bp-history-none">None</span>
+                  {% endif %}
+                </td>
+                <td>
+                  {% if normalized_status == 'passed' %}
+                    <span class="bp-history-status success"><i></i>Passed</span>
+                  {% elif normalized_status == 'failed' %}
+                    <span class="bp-history-status failed"><i></i>Failed</span>
+                  {% else %}
+                    <span class="bp-history-status pending"><i></i>{{ run.status|capitalize }}</span>
+                  {% endif %}
+                </td>
+                <td><span class="bp-history-time">{{ run.created_at | datetimeformat }}</span></td>
+                <td>
+                  <a class="bp-history-action" href="/app/run?goal={{ run.goal|urlencode }}" aria-label="Rerun: {{ run.goal }}">Re-run</a>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+
+        <div id="history-empty" class="bp-history-empty" hidden>
+          <div aria-hidden="true">⌕</div>
+          <h3>No matching runs</h3>
+          <p>Try another search or status filter.</p>
+          <button type="button" id="history-clear" class="bp-btn secondary">Clear filters</button>
+        </div>
+        {% else %}
+        <div class="bp-history-empty">
+          <div aria-hidden="true">＋</div>
+          <h3>No runs yet</h3>
+          <p>Start your first browser test to build execution history.</p>
+          <a class="bp-btn" href="/app/run">Start a run</a>
+        </div>
+        {% endif %}
+      </section>
+
+      <section class="bp-card bp-history-presets">
+        <div class="bp-card-heading">
+          <div>
+            <h2>Quick start presets</h2>
+            <p>Launch common workflows from the live runner.</p>
+          </div>
+        </div>
+        <div class="bp-history-preset-grid">
+          <a href="/app/run?goal=Register%20an%20account"><span>01</span><div><b>Register</b><small>Create and validate an account</small></div></a>
+          <a href="/app/run?goal=Login"><span>02</span><div><b>Login</b><small>Verify authentication flow</small></div></a>
+          <a href="/app/run?goal=Reset%20password"><span>03</span><div><b>Reset password</b><small>Test account recovery</small></div></a>
+          <a href="/app/run?goal=Full%20checkout"><span>04</span><div><b>Full checkout</b><small>Exercise a complete journey</small></div></a>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<script>
+  (() => {
+    const search = document.getElementById('history-search');
+    const status = document.getElementById('history-status');
+    const rows = Array.from(document.querySelectorAll('#history-table-body tr'));
+    const empty = document.getElementById('history-empty');
+    const count = document.getElementById('history-result-count');
+    const clear = document.getElementById('history-clear');
+    const tableWrap = document.querySelector('.bp-history-table-wrap');
+
+    const filterRows = () => {
+      const query = (search?.value || '').trim().toLowerCase();
+      const selected = status?.value || 'all';
+      let visible = 0;
+
+      rows.forEach((row) => {
+        const matchesQuery = !query || (row.dataset.search || '').includes(query);
+        const matchesStatus = selected === 'all' || row.dataset.status === selected;
+        const show = matchesQuery && matchesStatus;
+        row.hidden = !show;
+        if (show) visible += 1;
+      });
+
+      if (count) count.textContent = `${visible} of {{ total_runs }} recorded executions`;
+      if (empty) empty.hidden = visible !== 0;
+      if (tableWrap) tableWrap.hidden = visible === 0;
+    };
+
+    search?.addEventListener('input', filterRows);
+    status?.addEventListener('change', filterRows);
+    clear?.addEventListener('click', () => {
+      if (search) search.value = '';
+      if (status) status.value = 'all';
+      filterRows();
+      search?.focus();
+    });
+  })();
+</script>
 {% endblock %}

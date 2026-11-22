@@ -480,12 +480,25 @@ async def contact(request: Request):
 @app.get("/demo", include_in_schema=False)
 async def demo_root(request: Request):
     """Demo website root."""
-    return templates.TemplateResponse(request=request, name="demo_index.html", context={"title": "BrowserPilot Demo"})
+    username = request.cookies.get("demo_user", "")
+    user = users_db.get(username)
+    return templates.TemplateResponse(
+        request=request,
+        name="demo_index.html",
+        context={
+            "title": "BrowserPilot Demo",
+            "user": user,
+            "username": username if user else "",
+            "saved": request.query_params.get("saved") == "1",
+        },
+    )
 
 
 @app.get("/demo/register", include_in_schema=False)
 async def demo_register_get(request: Request):
     """Registration page."""
+    if request.cookies.get("demo_user") in users_db:
+        return RedirectResponse(url="/demo/profile", status_code=302)
     return templates.TemplateResponse(request=request, name="demo_register.html", context={"title": "Register", "error": None})
 
 
@@ -519,12 +532,16 @@ async def demo_register_post(
         "password": password,
         "profile": {"display_name": username, "bio": ""},
     }
-    return RedirectResponse(url="/demo/login", status_code=302)
+    response = RedirectResponse(url="/app", status_code=302)
+    response.set_cookie("demo_user", username, httponly=True, samesite="lax")
+    return response
 
 
 @app.get("/demo/login", include_in_schema=False)
 async def demo_login_get(request: Request):
     """Login page."""
+    if request.cookies.get("demo_user") in users_db:
+        return RedirectResponse(url="/demo/profile", status_code=302)
     return templates.TemplateResponse(request=request, name="demo_login.html", context={"title": "Login", "error": None})
 
 
@@ -552,10 +569,12 @@ async def demo_profile_get(request: Request):
     """Profile page."""
     username = request.cookies.get("demo_user", "")
     user = users_db.get(username)
+    if not user:
+        return RedirectResponse(url="/demo/login", status_code=302)
     return templates.TemplateResponse(
         request=request,
         name="demo_profile.html",
-        context={"title": "Profile", "user": user["profile"] if user else {}},
+        context={"title": "Profile", "user": user["profile"], "username": username},
     )
 
 
@@ -570,6 +589,8 @@ async def demo_logout(request: Request):
 # Short demo aliases keep the existing demo usable at the natural test URLs.
 @app.get("/register", include_in_schema=False)
 async def register_alias(request: Request):
+    if request.cookies.get("demo_user") in users_db:
+        return RedirectResponse(url="/profile", status_code=302)
     return templates.TemplateResponse(request=request, name="demo_register.html", context={"title": "Register", "error": None})
 
 
@@ -585,6 +606,8 @@ async def register_alias_post(
 
 @app.get("/login", include_in_schema=False)
 async def login_alias(request: Request):
+    if request.cookies.get("demo_user") in users_db:
+        return RedirectResponse(url="/profile", status_code=302)
     return templates.TemplateResponse(request=request, name="demo_login.html", context={"title": "Login", "error": None})
 
 
@@ -601,10 +624,12 @@ async def login_alias_post(
 async def profile_alias(request: Request):
     username = request.cookies.get("demo_user", "")
     user = users_db.get(username)
+    if not user:
+        return RedirectResponse(url="/login", status_code=302)
     return templates.TemplateResponse(
         request=request,
         name="demo_profile.html",
-        context={"title": "Profile", "user": user["profile"] if user else {}},
+        context={"title": "Profile", "user": user["profile"], "username": username},
     )
 
 
@@ -616,13 +641,10 @@ async def profile_alias_post(
 ):
     username = request.cookies.get("demo_user", "")
     user = users_db.get(username)
-    if user:
-        user["profile"] = {"display_name": display_name, "bio": bio}
-    return templates.TemplateResponse(
-        request=request,
-        name="demo_profile.html",
-        context={"title": "Profile", "user": user["profile"] if user else {}},
-    )
+    if not user:
+        return RedirectResponse(url="/login", status_code=302)
+    user["profile"] = {"display_name": display_name, "bio": bio}
+    return RedirectResponse(url="/demo?saved=1", status_code=302)
 
 
 @app.post("/demo/profile", include_in_schema=False)

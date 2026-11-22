@@ -7,14 +7,31 @@
 <body>
   <header class="bp-demo-header">
     <a class="bp-brand" href="/demo" style="margin:0"><span class="bp-brand-mark">BP</span><span>BrowserPilot Demo</span></a>
-    <nav class="bp-demo-links" aria-label="Demo navigation"><a href="/demo/register">Register</a><a href="/demo/login">Login</a></nav>
+    <nav class="bp-demo-links" aria-label="Demo navigation">
+      {% if username %}
+        <a href="/demo/profile">My account</a>
+        <a href="/demo/logout">Logout</a>
+      {% else %}
+        <a href="/demo/register">Register</a>
+        <a href="/demo/login">Login</a>
+      {% endif %}
+    </nav>
   </header>
   <main class="bp-hero">
     <div class="bp-hero-inner">
       <span class="bp-eyebrow">Controlled test application</span>
-      <h1>Practice browser testing.<br><span>Ship with confidence.</span></h1>
+      {% if saved %}<div class="bp-alert success" role="status" style="max-width:520px;margin-bottom:18px">Profile changes saved successfully.</div>{% endif %}
+      <h1>{% if username %}Welcome, {{ username }}.<br><span>Your account is ready.</span>{% else %}Practice browser testing.<br><span>Ship with confidence.</span>{% endif %}</h1>
       <p>A realistic account workflow for validating navigation, forms, validation, profiles, and recovery paths.</p>
-      <div class="bp-actions"><a class="bp-btn" href="/demo/register">Create account</a><a class="bp-btn secondary" href="/demo/login">Open login</a></div>
+      <div class="bp-actions">
+        {% if username %}
+          <a class="bp-btn" href="/demo/profile">Open my account</a>
+          <a class="bp-btn secondary" href="/demo/logout">Logout</a>
+        {% else %}
+          <a class="bp-btn" href="/demo/register">Create account</a>
+          <a class="bp-btn secondary" href="/demo/login">Open login</a>
+        {% endif %}
+      </div>
       <div class="bp-feature-grid">
         <article class="bp-feature"><strong>01 · Register</strong><span>Create a test account and exercise required fields.</span></article>
         <article class="bp-feature"><strong>02 · Authenticate</strong><span>Verify successful and unsuccessful sign-in paths.</span></article>
